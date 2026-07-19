@@ -26,5 +26,7 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('demo1234'),
             ],
         );
+
+        $this->call(DemoDataSeeder::class);
     }
 }
