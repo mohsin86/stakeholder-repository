@@ -265,3 +265,47 @@ this stage filled the remaining gaps against the brief's testing-plan checklist:
 v1: isolated Action unit tests (Stage 9 note), real browser responsive check (Stage 8
 caveat), Google OAuth credentials + live Calendar/login testing (Stage 1 decision),
 switching dev DB to match a production host if different from WAMP/MySQL.
+
+---
+
+## Post-v1 changes (after the 10 stages)
+
+### Demo account + demo data ✅
+- `DatabaseSeeder` upserts a demo user (`demo` / `demo@example.com` / `demo1234`);
+  login page has a local-only "Use demo account" button.
+- `DemoDataSeeder` seeds the six categories (Vendors, Investors, Employees, Partners,
+  Regulators, Community), one stakeholder each, and one linked task each owned by the
+  demo user. Idempotent (`updateOrCreate`). Run `php artisan db:seed`.
+
+### In-app User Guide ✅
+- `/user-guide` (Profile dropdown), rendered from `stakeholder-repository-user-guide.md`
+  at the repo root — the single source of truth for the doc. Extended with per-field
+  reference tables for every model; corrected inaccuracies (login methods, missing
+  Address/Notes/Active/Completed fields).
+- Sections are **collapsible** (Alpine accordion, default collapsed, title-only when
+  closed) with an Expand-all/Collapse-all toggle. The controller splits the markdown by
+  `##` headings; the intro stays always-visible. Uses plain `x-show`/`x-transition`
+  (no Alpine collapse plugin) + `[x-cloak]` CSS to avoid a flash of open sections.
+
+### Stakeholders made a top-level, discoverable resource ✅
+- **Problem:** stakeholders were shallow-nested under categories, so the only way to
+  list/add them was Categories → click a category → its stakeholder list. No top-level
+  entry, not discoverable — and the task "Linked Stakeholder" typeahead looked empty
+  because you couldn't easily create stakeholders.
+- **Fix:** converted to a flat `Route::resource('stakeholders')` with a "Stakeholders"
+  main-nav item. The index takes `?search=` and `?category=` (category filter dropdown);
+  create/edit form has a category dropdown. Category pages now link to
+  `stakeholders.index?category=<id>` for the per-category drill-down (kept), plus an
+  explicit "View" action per category row. `validated()` now always requires
+  `stakeholder_category_id`. `StakeholderTest` rewritten for the flat routes.
+
+### Task reminder field clarity ✅
+- The raw "Remind Before (minutes)" number input implied to-the-minute precision, but
+  the scheduler runs twice daily. Replaced it with a human-readable preset dropdown
+  ("1 day before", "3 days before", etc.) that still stores `remind_before_minutes`
+  (data model unchanged), plus a helper note that reminders are checked ~8am/8pm and
+  are approximate. An existing non-preset value is preserved as an extra option.
+
+- `php vendor/bin/pest` — **76/76 passing**. Verified live over HTTP as the demo user:
+  stakeholders list/filter/search, create form category dropdown, task reminder
+  dropdown + note, and the collapsible user guide all render correctly.

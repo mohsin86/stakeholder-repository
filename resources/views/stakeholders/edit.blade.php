@@ -14,7 +14,7 @@
                     @include('stakeholders._form')
 
                     <div class="flex flex-col sm:flex-row items-center justify-end gap-4">
-                        <a href="{{ route('stakeholder-categories.stakeholders.index', $stakeholder->stakeholder_category_id) }}" class="text-sm text-gray-600 hover:text-gray-900">{{ __('Cancel') }}</a>
+                        <a href="{{ route('stakeholders.index', ['category' => $stakeholder->stakeholder_category_id]) }}" class="text-sm text-gray-600 hover:text-gray-900">{{ __('Cancel') }}</a>
                         <x-primary-button>{{ __('Save') }}</x-primary-button>
                     </div>
                 </form>

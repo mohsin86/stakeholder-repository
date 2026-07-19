@@ -25,6 +25,35 @@ file's checkboxes and the "Decisions" section before starting new work.
 - `tasks` are **private to their owner** — every query must be scoped to
   `auth()->id()`. Never let one user see another's tasks.
 
+## What's already built (recent additions)
+
+- **Demo account** for local testing: `demo` / `demo@example.com` / `demo1234`,
+  seeded via `DatabaseSeeder` → `DemoDataSeeder`. The login page shows a "Use demo
+  account" button (guarded to the `local` env). `DemoDataSeeder` also creates the six
+  demo categories (Vendors, Investors, Employees, Partners, Regulators, Community),
+  one stakeholder each, and one linked task each owned by the demo user — all
+  idempotent via `updateOrCreate`. Re-seed with `php artisan db:seed`.
+- **In-app User Guide** at `/user-guide`, rendered from
+  `stakeholder-repository-user-guide.md` (repo root) via `Str::markdown()`, styled
+  with `@tailwindcss/typography`, linked from the Profile dropdown. That `.md` file is
+  the single source of truth — edit it and the page updates automatically.
+- **75 Pest tests** currently green.
+
+## Gotchas (Laravel 13 specifics / known gaps)
+
+- `authorizeResource()` in a controller constructor does **not** work with Laravel
+  13's bare `Controller` base class (it internally calls `$this->middleware()`, which
+  no longer exists) — call `$this->authorize(...)` explicitly per action instead. See
+  `TaskController`.
+- Stakeholders are a **flat top-level resource** (`Route::resource('stakeholders')`),
+  reachable from the main nav. The index takes optional `?search=` and `?category=`
+  query params (category filter), and the create/edit form has a category dropdown.
+  (They were originally shallow-nested under categories per the brief, but that buried
+  them in the UI — a category page now links to `stakeholders.index?category=<id>` for
+  the per-category drill-down.) `stakeholders/search` is a separate JSON endpoint for
+  the task form's typeahead and must stay registered **before** the resource so
+  `stakeholders/{stakeholder}` doesn't swallow it.
+
 ## Environment quirks (don't redo this investigation)
 
 - No `php`/`composer` on default PATH. Use

@@ -4,11 +4,15 @@
 @endphp
 
 @isset($categories)
+    @php
+        $preselectedCategory = $old('stakeholder_category_id', $stakeholder?->stakeholder_category_id ?? ($selectedCategory ?? null));
+    @endphp
     <div>
         <x-input-label for="stakeholder_category_id" :value="__('Category')" />
         <select id="stakeholder_category_id" name="stakeholder_category_id" required class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+            <option value="">{{ __('— Select a category —') }}</option>
             @foreach ($categories as $option)
-                <option value="{{ $option->id }}" @selected($old('stakeholder_category_id', $stakeholder?->stakeholder_category_id) == $option->id)>
+                <option value="{{ $option->id }}" @selected((string) $preselectedCategory === (string) $option->id)>
                     {{ $option->name }}
                 </option>
             @endforeach

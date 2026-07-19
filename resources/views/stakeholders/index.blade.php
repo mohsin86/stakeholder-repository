@@ -1,13 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Stakeholders') }} &mdash; {{ $category->name }}
-            </h2>
-            <a href="{{ route('stakeholder-categories.index') }}" class="text-sm text-indigo-600">
-                &larr; {{ __('All Categories') }}
-            </a>
-        </div>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            {{ __('Stakeholders') }}
+        </h2>
     </x-slot>
 
     <div class="py-12">
@@ -18,18 +13,25 @@
                 </div>
             @endif
 
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <form method="GET" action="{{ route('stakeholder-categories.stakeholders.index', $category) }}" class="w-full sm:max-w-sm">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                <form method="GET" action="{{ route('stakeholders.index') }}" class="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2 w-full sm:max-w-2xl">
                     <input
                         type="search"
                         name="search"
                         value="{{ $search }}"
-                        placeholder="{{ __('Search by name, organization, or phone') }}"
+                        placeholder="{{ __('Search by name, organization, phone, or email') }}"
                         class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                     />
+                    <select name="category" class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                        <option value="">{{ __('All categories') }}</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" @selected((string) $selectedCategory === (string) $category->id)>{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                    <x-primary-button>{{ __('Filter') }}</x-primary-button>
                 </form>
 
-                <a href="{{ route('stakeholder-categories.stakeholders.create', $category) }}" class="inline-flex items-center justify-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                <a href="{{ route('stakeholders.create', ['category' => $selectedCategory]) }}" class="inline-flex items-center justify-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 shrink-0">
                     {{ __('New Stakeholder') }}
                 </a>
             </div>
@@ -45,6 +47,7 @@
                                     <span class="text-xs text-gray-400">{{ __('inactive') }}</span>
                                 @endunless
                             </div>
+                            <p class="text-xs uppercase tracking-wide text-gray-400">{{ $stakeholder->category?->name }}</p>
                             <p class="text-sm text-gray-600">{{ $stakeholder->organization }} {{ $stakeholder->title ? '· '.$stakeholder->title : '' }}</p>
                             <p class="text-sm text-gray-600">{{ $stakeholder->phone }}</p>
                             <div class="flex gap-3 text-sm pt-1">
@@ -66,6 +69,7 @@
                         <thead class="bg-gray-50">
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Name') }}</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Category') }}</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Organization') }}</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Phone') }}</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Influence') }}</th>
@@ -80,6 +84,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <a href="{{ route('stakeholders.edit', $stakeholder) }}" class="font-medium text-indigo-600">{{ $stakeholder->name }}</a>
                                     </td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">{{ $stakeholder->category?->name }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-600">{{ $stakeholder->organization }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-600">{{ $stakeholder->phone }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-600 capitalize">{{ $stakeholder->influence_level }}</td>
@@ -96,7 +101,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-6 py-6 text-sm text-gray-500">{{ __('No stakeholders found.') }}</td>
+                                    <td colspan="8" class="px-6 py-6 text-sm text-gray-500">{{ __('No stakeholders found.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>

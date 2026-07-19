@@ -5,22 +5,32 @@ use App\Models\StakeholderCategory;
 use App\Models\User;
 
 test('guest is redirected to login', function () {
-    $category = StakeholderCategory::factory()->create();
-
-    $this->get(route('stakeholder-categories.stakeholders.index', $category))
-        ->assertRedirect(route('login'));
+    $this->get(route('stakeholders.index'))->assertRedirect(route('login'));
 });
 
-test('authenticated user can list stakeholders scoped to a category', function () {
+test('authenticated user can list all stakeholders across categories', function () {
+    $this->actingAs(User::factory()->create());
+
+    Stakeholder::factory()->create(['name' => 'First Person']);
+    Stakeholder::factory()->create(['name' => 'Second Person']);
+
+    $response = $this->get(route('stakeholders.index'));
+
+    $response->assertOk();
+    $response->assertSee('First Person');
+    $response->assertSee('Second Person');
+});
+
+test('stakeholders can be filtered to a single category', function () {
     $this->actingAs(User::factory()->create());
 
     $category = StakeholderCategory::factory()->create();
     $other = StakeholderCategory::factory()->create();
 
-    $inCategory = Stakeholder::factory()->create(['stakeholder_category_id' => $category->id, 'name' => 'In Category']);
+    Stakeholder::factory()->create(['stakeholder_category_id' => $category->id, 'name' => 'In Category']);
     Stakeholder::factory()->create(['stakeholder_category_id' => $other->id, 'name' => 'In Other Category']);
 
-    $response = $this->get(route('stakeholder-categories.stakeholders.index', $category));
+    $response = $this->get(route('stakeholders.index', ['category' => $category->id]));
 
     $response->assertOk();
     $response->assertSee('In Category');
@@ -32,31 +42,31 @@ test('authenticated user can create a stakeholder', function () {
 
     $category = StakeholderCategory::factory()->create();
 
-    $response = $this->post(route('stakeholder-categories.stakeholders.store', $category), [
+    $response = $this->post(route('stakeholders.store'), [
+        'stakeholder_category_id' => $category->id,
         'name' => 'Jane Doe',
         'phone' => '555-0100',
         'influence_level' => 'high',
         'interest_level' => 'medium',
     ]);
 
-    $response->assertRedirect(route('stakeholder-categories.stakeholders.index', $category));
+    $response->assertRedirect(route('stakeholders.index'));
     $this->assertDatabaseHas('stakeholders', [
         'name' => 'Jane Doe',
         'stakeholder_category_id' => $category->id,
     ]);
 });
 
-test('creating a stakeholder requires name and phone', function () {
+test('creating a stakeholder requires a category, name, and phone', function () {
     $this->actingAs(User::factory()->create());
 
-    $category = StakeholderCategory::factory()->create();
-
-    $this->post(route('stakeholder-categories.stakeholders.store', $category), [
+    $this->post(route('stakeholders.store'), [
+        'stakeholder_category_id' => '',
         'name' => '',
         'phone' => '',
         'influence_level' => 'high',
         'interest_level' => 'medium',
-    ])->assertSessionHasErrors(['name', 'phone']);
+    ])->assertSessionHasErrors(['stakeholder_category_id', 'name', 'phone']);
 });
 
 test('authenticated user can update a stakeholder', function () {
@@ -72,7 +82,7 @@ test('authenticated user can update a stakeholder', function () {
         'interest_level' => $stakeholder->interest_level,
     ]);
 
-    $response->assertRedirect(route('stakeholder-categories.stakeholders.index', $stakeholder->stakeholder_category_id));
+    $response->assertRedirect(route('stakeholders.index'));
     expect($stakeholder->fresh()->name)->toBe('New Name');
 });
 
@@ -82,7 +92,7 @@ test('authenticated user can delete a stakeholder', function () {
     $stakeholder = Stakeholder::factory()->create();
 
     $this->delete(route('stakeholders.destroy', $stakeholder))
-        ->assertRedirect(route('stakeholder-categories.stakeholders.index', $stakeholder->stakeholder_category_id));
+        ->assertRedirect(route('stakeholders.index'));
 
     $this->assertDatabaseMissing('stakeholders', ['id' => $stakeholder->id]);
 });
@@ -90,11 +100,10 @@ test('authenticated user can delete a stakeholder', function () {
 test('search matches by name', function () {
     $this->actingAs(User::factory()->create());
 
-    $category = StakeholderCategory::factory()->create();
-    Stakeholder::factory()->create(['stakeholder_category_id' => $category->id, 'name' => 'Alice Wonderland']);
-    Stakeholder::factory()->create(['stakeholder_category_id' => $category->id, 'name' => 'Bob Builder']);
+    Stakeholder::factory()->create(['name' => 'Alice Wonderland']);
+    Stakeholder::factory()->create(['name' => 'Bob Builder']);
 
-    $this->get(route('stakeholder-categories.stakeholders.index', $category).'?search=Wonderland')
+    $this->get(route('stakeholders.index', ['search' => 'Wonderland']))
         ->assertSee('Alice Wonderland')
         ->assertDontSee('Bob Builder');
 });
@@ -102,11 +111,10 @@ test('search matches by name', function () {
 test('search matches by organization', function () {
     $this->actingAs(User::factory()->create());
 
-    $category = StakeholderCategory::factory()->create();
-    Stakeholder::factory()->create(['stakeholder_category_id' => $category->id, 'name' => 'Alice', 'organization' => 'Acme Corp']);
-    Stakeholder::factory()->create(['stakeholder_category_id' => $category->id, 'name' => 'Bob', 'organization' => 'Other Inc']);
+    Stakeholder::factory()->create(['name' => 'Alice', 'organization' => 'Acme Corp']);
+    Stakeholder::factory()->create(['name' => 'Bob', 'organization' => 'Other Inc']);
 
-    $this->get(route('stakeholder-categories.stakeholders.index', $category).'?search=Acme')
+    $this->get(route('stakeholders.index', ['search' => 'Acme']))
         ->assertSee('Alice')
         ->assertDontSee('Bob');
 });
@@ -114,11 +122,10 @@ test('search matches by organization', function () {
 test('search matches by phone', function () {
     $this->actingAs(User::factory()->create());
 
-    $category = StakeholderCategory::factory()->create();
-    Stakeholder::factory()->create(['stakeholder_category_id' => $category->id, 'name' => 'Alice', 'phone' => '555-1234']);
-    Stakeholder::factory()->create(['stakeholder_category_id' => $category->id, 'name' => 'Bob', 'phone' => '555-9999']);
+    Stakeholder::factory()->create(['name' => 'Alice', 'phone' => '555-1234']);
+    Stakeholder::factory()->create(['name' => 'Bob', 'phone' => '555-9999']);
 
-    $this->get(route('stakeholder-categories.stakeholders.index', $category).'?search=1234')
+    $this->get(route('stakeholders.index', ['search' => '1234']))
         ->assertSee('Alice')
         ->assertDontSee('Bob');
 });
@@ -126,10 +133,9 @@ test('search matches by phone', function () {
 test('unrelated search term returns no results', function () {
     $this->actingAs(User::factory()->create());
 
-    $category = StakeholderCategory::factory()->create();
-    Stakeholder::factory()->create(['stakeholder_category_id' => $category->id, 'name' => 'Alice']);
+    Stakeholder::factory()->create(['name' => 'Alice']);
 
-    $this->get(route('stakeholder-categories.stakeholders.index', $category).'?search=zzzznomatch')
+    $this->get(route('stakeholders.index', ['search' => 'zzzznomatch']))
         ->assertDontSee('Alice');
 });
 

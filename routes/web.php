@@ -24,7 +24,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('stakeholders/search', [StakeholderController::class, 'search'])->name('stakeholders.search');
     Route::resource('stakeholder-categories', StakeholderCategoryController::class);
-    Route::resource('stakeholder-categories.stakeholders', StakeholderController::class)->shallow();
+    Route::resource('stakeholders', StakeholderController::class);
 
     Route::resource('tasks', TaskController::class);
     Route::patch('tasks/{task}/complete', [TaskController::class, 'complete'])->name('tasks.complete');

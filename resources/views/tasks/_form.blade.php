@@ -81,8 +81,26 @@
     </div>
 
     <div>
-        <x-input-label for="remind_before_minutes" :value="__('Remind Before (minutes)')" />
-        <x-text-input id="remind_before_minutes" name="remind_before_minutes" type="number" min="0" class="mt-1 block w-full" :value="$old('remind_before_minutes')" placeholder="{{ __('e.g. 60') }}" />
+        <x-input-label for="remind_before_minutes" :value="__('Remind Me')" />
+        @php
+            $reminderPresets = [
+                '' => __('No reminder'),
+                1440 => __('1 day before'),
+                2880 => __('2 days before'),
+                4320 => __('3 days before'),
+                10080 => __('1 week before'),
+            ];
+            $currentRemind = $old('remind_before_minutes');
+        @endphp
+        <select id="remind_before_minutes" name="remind_before_minutes" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+            @foreach ($reminderPresets as $value => $label)
+                <option value="{{ $value }}" @selected((string) $currentRemind === (string) $value)>{{ $label }}</option>
+            @endforeach
+            @if ($currentRemind !== null && $currentRemind !== '' && ! array_key_exists((int) $currentRemind, $reminderPresets))
+                <option value="{{ $currentRemind }}" selected>{{ $currentRemind }} {{ __('minutes before') }}</option>
+            @endif
+        </select>
+        <p class="mt-1 text-xs text-gray-500">{{ __('Reminders are checked twice a day (around 8am and 8pm), so the exact time is approximate.') }}</p>
         <x-input-error :messages="$errors->get('remind_before_minutes')" class="mt-2" />
     </div>
 </div>

@@ -15,33 +15,40 @@ use Illuminate\View\View;
 
 class StakeholderController extends Controller
 {
-    public function index(StakeholderCategory $stakeholderCategory, Request $request, SearchStakeholders $searchStakeholders): View
+    public function index(Request $request, SearchStakeholders $searchStakeholders): View
     {
+        $categoryId = $request->integer('category') ?: null;
+
         $stakeholders = $searchStakeholders->execute(
             $request->string('search')->value() ?: null,
-            $stakeholderCategory->id,
+            $categoryId,
         );
+
+        $stakeholders->getCollection()->load('category');
 
         return view('stakeholders.index', [
             'stakeholders' => $stakeholders,
-            'category' => $stakeholderCategory,
+            'categories' => StakeholderCategory::orderBy('name')->get(),
             'search' => $request->string('search')->value(),
+            'selectedCategory' => $categoryId,
         ]);
     }
 
-    public function create(StakeholderCategory $stakeholderCategory): View
+    public function create(Request $request): View
     {
-        return view('stakeholders.create', ['category' => $stakeholderCategory]);
+        return view('stakeholders.create', [
+            'categories' => StakeholderCategory::orderBy('name')->get(),
+            'selectedCategory' => $request->integer('category') ?: null,
+        ]);
     }
 
-    public function store(Request $request, StakeholderCategory $stakeholderCategory, CreateStakeholder $createStakeholder): RedirectResponse
+    public function store(Request $request, CreateStakeholder $createStakeholder): RedirectResponse
     {
         $validated = $this->validated($request);
 
-        $createStakeholder->execute([...$validated, 'stakeholder_category_id' => $stakeholderCategory->id]);
+        $createStakeholder->execute($validated);
 
-        return redirect()->route('stakeholder-categories.stakeholders.index', $stakeholderCategory)
-            ->with('status', 'Stakeholder created.');
+        return redirect()->route('stakeholders.index')->with('status', 'Stakeholder created.');
     }
 
     public function show(Stakeholder $stakeholder): RedirectResponse
@@ -51,29 +58,26 @@ class StakeholderController extends Controller
 
     public function edit(Stakeholder $stakeholder): View
     {
-        $categories = StakeholderCategory::orderBy('name')->get();
-
-        return view('stakeholders.edit', ['stakeholder' => $stakeholder, 'categories' => $categories]);
+        return view('stakeholders.edit', [
+            'stakeholder' => $stakeholder,
+            'categories' => StakeholderCategory::orderBy('name')->get(),
+        ]);
     }
 
     public function update(Request $request, Stakeholder $stakeholder, UpdateStakeholder $updateStakeholder): RedirectResponse
     {
-        $validated = $this->validated($request, forUpdate: true);
+        $validated = $this->validated($request);
 
         $updateStakeholder->execute($stakeholder, $validated);
 
-        return redirect()->route('stakeholder-categories.stakeholders.index', $stakeholder->stakeholder_category_id)
-            ->with('status', 'Stakeholder updated.');
+        return redirect()->route('stakeholders.index')->with('status', 'Stakeholder updated.');
     }
 
     public function destroy(Stakeholder $stakeholder, DeleteStakeholder $deleteStakeholder): RedirectResponse
     {
-        $categoryId = $stakeholder->stakeholder_category_id;
-
         $deleteStakeholder->execute($stakeholder);
 
-        return redirect()->route('stakeholder-categories.stakeholders.index', $categoryId)
-            ->with('status', 'Stakeholder deleted.');
+        return redirect()->route('stakeholders.index')->with('status', 'Stakeholder deleted.');
     }
 
     /**
@@ -93,9 +97,10 @@ class StakeholderController extends Controller
         );
     }
 
-    private function validated(Request $request, bool $forUpdate = false): array
+    private function validated(Request $request): array
     {
         return $request->validate([
+            'stakeholder_category_id' => ['required', 'exists:stakeholder_categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'organization' => ['nullable', 'string', 'max:255'],
             'title' => ['nullable', 'string', 'max:255'],
@@ -111,7 +116,6 @@ class StakeholderController extends Controller
             'communication_preference' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string'],
             'is_active' => ['nullable', 'boolean'],
-            ...($forUpdate ? ['stakeholder_category_id' => ['required', 'exists:stakeholder_categories,id']] : []),
         ]);
     }
 }
