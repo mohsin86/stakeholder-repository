@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StakeholderCategoryController;
 use App\Http\Controllers\StakeholderController;
+use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -21,6 +22,9 @@ Route::middleware('auth')->group(function () {
     Route::get('stakeholders/search', [StakeholderController::class, 'search'])->name('stakeholders.search');
     Route::resource('stakeholder-categories', StakeholderCategoryController::class);
     Route::resource('stakeholder-categories.stakeholders', StakeholderController::class)->shallow();
+
+    Route::resource('tasks', TaskController::class);
+    Route::patch('tasks/{task}/complete', [TaskController::class, 'complete'])->name('tasks.complete');
 });
 
 require __DIR__.'/auth.php';

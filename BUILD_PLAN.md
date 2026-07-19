@@ -114,16 +114,30 @@ prefixed `stage(N):` before moving on. Never leave two stages half-done at once.
 - [x] `php vendor/bin/pest` — 42/42 passing
 - [x] Commit: `stage(3): stakeholder categories + stakeholders CRUD + search`
 
-## Stage 4 — Tasks (owner-private)
-- [ ] `php artisan make:model Task -mcr`; fill in migration per schema (`user_id`,
-      nullable `stakeholder_id`, `due_at`, `remind_before_minutes`, `reminder_sent_at`,
-      `due_notification_sent_at`, `google_calendar_event_id`, `is_completed`, etc.)
-- [ ] Relationships: `Task belongsTo User`, `belongsTo Stakeholder` (nullable)
-- [ ] Actions: `CreateTask`, `UpdateTask`, `DeleteTask`, `CompleteTask`, `GetTodaysTasks`
-- [ ] `TaskController` (resource + `complete()`), scoped to `auth()->id()` everywhere
-- [ ] Task views: index/create/edit, with Alpine.js/fetch typeahead against
-      `stakeholders.search` for the optional stakeholder link
-- [ ] Commit: `stage(4): task management`
+## Stage 4 — Tasks (owner-private) ✅ done
+- [x] Model + migration generated and filled in exactly per the brief's schema
+- [x] Relationships: `Task belongsTo User`/`Stakeholder` (nullable), `User hasMany Task`
+- [x] Actions under `app/Actions/Task/`: `CreateTask`, `UpdateTask`, `DeleteTask`,
+      `CompleteTask`, `GetTodaysTasks` (the last one unused until Stage 7's dashboard)
+- [x] `TaskController` + `TaskPolicy` (auto-discovered by Laravel's naming convention)
+      for ownership enforcement — **note:** `authorizeResource()` doesn't work with
+      Laravel 13's bare `Controller` base class anymore (it internally calls
+      `$this->middleware()`, which no longer exists without the old base/`HasMiddleware`
+      contract) — fixed by calling `$this->authorize('update'|'delete'|'view', $task)`
+      manually in `show`/`edit`/`update`/`destroy`/`complete` instead
+    - [x] `resources/views/tasks/_form.blade.php`: Alpine.js typeahead against
+      `stakeholders.search` (debounced fetch, click-outside to close, hidden
+      `stakeholder_id` input), shared by create/edit
+- [x] Routes: `Route::resource('tasks', ...)` + `PATCH tasks/{task}/complete`; added
+      "Tasks" nav link
+- [x] `TaskFactory` + `tests/Feature/TaskTest.php`: guest redirect, ownership scoping
+      (can't see/update/delete/complete another user's task → 403), CRUD, with/without
+      linked stakeholder, validation, view rendering
+- [x] `php vendor/bin/pest` — 54/54 passing
+- [x] Commit: `stage(4): task management`
+
+(Originally the second pacing checkpoint — user said to continue straight through all
+remaining stages instead, so proceeding directly into Stage 5.)
 
 ## Stage 5 — Email notifications + scheduler
 - [ ] `TaskReminderNotification`, `TaskDueNotification` (mail channel, sent to `$task->user`)
