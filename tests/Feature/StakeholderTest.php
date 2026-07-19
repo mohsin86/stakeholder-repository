@@ -133,7 +133,7 @@ test('unrelated search term returns no results', function () {
         ->assertDontSee('Alice');
 });
 
-test('stakeholder search endpoint returns matching json', function () {
+test('stakeholder search endpoint matches by name', function () {
     $this->actingAs(User::factory()->create());
 
     $stakeholder = Stakeholder::factory()->create(['name' => 'Searchable Sam', 'phone' => '555-4321', 'email' => 'sam@example.com']);
@@ -143,5 +143,31 @@ test('stakeholder search endpoint returns matching json', function () {
 
     $response->assertOk();
     $response->assertJsonFragment(['id' => $stakeholder->id, 'name' => 'Searchable Sam']);
+    $response->assertJsonCount(1);
+});
+
+test('stakeholder search endpoint matches by mobile/phone', function () {
+    $this->actingAs(User::factory()->create());
+
+    $stakeholder = Stakeholder::factory()->create(['name' => 'Phone Match', 'phone' => '555-7777']);
+    Stakeholder::factory()->create(['name' => 'No Match', 'phone' => '555-0000']);
+
+    $response = $this->getJson(route('stakeholders.search', ['q' => '7777']));
+
+    $response->assertOk();
+    $response->assertJsonFragment(['id' => $stakeholder->id]);
+    $response->assertJsonCount(1);
+});
+
+test('stakeholder search endpoint matches by email', function () {
+    $this->actingAs(User::factory()->create());
+
+    $stakeholder = Stakeholder::factory()->create(['name' => 'Email Match', 'email' => 'findme@example.com']);
+    Stakeholder::factory()->create(['name' => 'No Match', 'email' => 'other@example.com']);
+
+    $response = $this->getJson(route('stakeholders.search', ['q' => 'findme']));
+
+    $response->assertOk();
+    $response->assertJsonFragment(['id' => $stakeholder->id]);
     $response->assertJsonCount(1);
 });

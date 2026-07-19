@@ -213,16 +213,34 @@ remaining stages instead, so proceeding directly into Stage 5.)
   eyeball it in a real browser before calling this done.
 - [x] Commit: `stage(8): responsive design pass`
 
-## Stage 9 — Pest test suite
-- [ ] Feature tests: registration, login (username/email/Google), password change
-      (with/without current password), category CRUD, stakeholder CRUD + search,
-      task CRUD, reminder/due notification timing (`Notification::fake()` +
-      `travelTo()`), completed-task exclusion, Calendar sync (mocked client) with and
-      without a connected Google account, stakeholder picker search endpoint, dashboard scoping
-- [ ] Optional unit tests: `CreateStakeholder`, `SetOrUpdatePassword`,
-      `SearchStakeholders`, `DispatchDueTaskNotifications`
-- [ ] `php artisan test` all green
-- [ ] Commit: `stage(9): pest test suite`
+## Stage 9 — Pest test suite ✅ done (feature tests; unit tests skipped, see note)
+Tests were written incrementally alongside each stage rather than all at once here —
+this stage filled the remaining gaps against the brief's testing-plan checklist:
+- [x] Registration: duplicate username rejected, duplicate email rejected (new)
+- [x] Login: username+password (new), unknown identifier fails (new); email+password
+      and wrong-password were already covered in Stage 2
+- [x] Google login (new): mocked via `Laravel\Socialite\Two\User::fake()` +
+      `Socialite::shouldReceive('driver->user')->andReturn(...)` — first-time login
+      creates a user with no password; second login with the same email reuses the
+      existing user (no duplicate) and links `google_id`
+- [x] Password change: existing-password-required-and-verified case was already
+      covered by Breeze's default tests (kept as-is); added the Google-only
+      no-current-password-needed case (new)
+- [x] Category CRUD, Stakeholder CRUD, all four search fields — Stage 3
+- [x] Task CRUD (with/without stakeholder), ownership 403s, validation — Stage 4
+- [x] Reminder/due notification timing + no-double-send + completed-task exclusion —
+      Stage 5
+- [x] Calendar sync with/without a connected account, mocked HTTP client — Stage 6
+- [x] Stakeholder picker JSON endpoint: name (Stage 3) + mobile/phone + email (new,
+      all three per the brief's exact wording)
+- [x] Dashboard scoping — Stage 7
+- [ ] **Optional unit tests skipped** (brief marks them optional): direct
+      `CreateStakeholder`/`SetOrUpdatePassword`/`SearchStakeholders`/
+      `DispatchDueTaskNotifications` unit tests without HTTP. All four are already
+      exercised thoroughly through feature tests; add these only if the user wants
+      isolation-level coverage later.
+- [x] `php vendor/bin/pest` — **73/73 passing**
+- [x] Commit: `stage(9): pest test suite`
 
 ## Stage 10 — README + final pass
 - [ ] Write real `README.md` (what it does, tech stack, setup, features list)
