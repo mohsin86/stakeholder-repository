@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StakeholderCategoryController;
+use App\Http\Controllers\StakeholderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -15,6 +17,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('stakeholders/search', [StakeholderController::class, 'search'])->name('stakeholders.search');
+    Route::resource('stakeholder-categories', StakeholderCategoryController::class);
+    Route::resource('stakeholder-categories.stakeholders', StakeholderController::class)->shallow();
 });
 
 require __DIR__.'/auth.php';

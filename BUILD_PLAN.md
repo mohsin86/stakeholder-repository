@@ -88,19 +88,31 @@ prefixed `stage(N):` before moving on. Never leave two stages half-done at once.
 
 **CHECKPOINT — pausing here for review before Stage 3**, per agreed pacing.
 
-## Stage 3 — Stakeholder Categories & Stakeholders (shared data)
-- [ ] `php artisan make:model StakeholderCategory -mcr`,
-      `php artisan make:model Stakeholder -mcr`
-- [ ] Fill in both migrations per the brief's schema; `php artisan migrate`
-- [ ] Relationships: `StakeholderCategory hasMany Stakeholder`, inverse `belongsTo`
-- [ ] Actions: `CreateStakeholderCategory`, `UpdateStakeholderCategory`,
-      `DeleteStakeholderCategory`, `CreateStakeholder`, `UpdateStakeholder`,
-      `DeleteStakeholder`, `SearchStakeholders`
-- [ ] `StakeholderCategoryController`, `StakeholderController` (shallow-nested) +
-      `search()` JSON endpoint
-- [ ] Views: categories index/create/edit; stakeholders index (with search box)/create/edit
-- [ ] Register auth-gated routes per the brief's route block
-- [ ] Commit: `stage(3): stakeholder categories + stakeholders CRUD + search`
+## Stage 3 — Stakeholder Categories & Stakeholders (shared data) ✅ done
+- [x] Models + migrations generated (`-mcr`), schema filled in exactly per the brief
+- [x] Relationships: `StakeholderCategory::stakeholders()` hasMany,
+      `Stakeholder::category()` belongsTo (FK `stakeholder_category_id`, cascade delete)
+- [x] Actions under `app/Actions/StakeholderCategory/` and `app/Actions/Stakeholder/`:
+      Create/Update/Delete for both, plus `SearchStakeholders` — reconciled the brief's
+      two field-lists (index search: name/organization/phone; picker: name/phone/email)
+      into one query matching all four columns, since one Action is reused for both
+- [x] `StakeholderCategoryController` (plain resource) and `StakeholderController`
+      (shallow-nested under categories, plus `search()` JSON endpoint) — note: the
+      `stakeholders/search` route **must** be registered before the shallow resource's
+      `stakeholders/{stakeholder}` route or "search" gets swallowed as an ID
+- [x] Views: categories index (card+table responsive)/create/edit; stakeholders index
+      (search box, responsive)/create/edit sharing a `_form.blade.php` partial; added
+      "Categories" nav link
+- [x] Routes registered in `routes/web.php` under the `auth` middleware group
+- [x] Added `StakeholderCategoryFactory`/`StakeholderFactory` (models needed
+      `HasFactory` — not added by `make:model -mcr` by default) and full feature tests
+      (`StakeholderCategoryTest`, `StakeholderTest`): CRUD, guest redirect, validation,
+      category-scoping, and all four search-field cases — written now rather than
+      deferred to Stage 9, so bugs surface immediately per area instead of piling up
+- [x] Manual smoke test against the real MySQL/InnoDB dev DB (not just the SQLite test
+      DB) confirms create + relationship + cascade delete all work
+- [x] `php vendor/bin/pest` — 42/42 passing
+- [x] Commit: `stage(3): stakeholder categories + stakeholders CRUD + search`
 
 ## Stage 4 — Tasks (owner-private)
 - [ ] `php artisan make:model Task -mcr`; fill in migration per schema (`user_id`,
