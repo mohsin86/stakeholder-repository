@@ -1,58 +1,109 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Stakeholder Repository
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A business-agnostic stakeholder information repository. Stakeholders — customers,
+vendors, investors, regulators, partners, community contacts, or anything else —
+are organized under categories that the end user creates, not hardcoded ones, so
+the same app works for any type of business. Every authenticated user shares one
+common address book of categories and stakeholders, while each user keeps a
+private task list with email reminders and optional Google Calendar sync for
+things they need to follow up on.
 
-## About Laravel
+## Tech Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laravel 13, PHP 8.3, MySQL/MariaDB (SQLite for automated tests)
+- Laravel Breeze (Blade + Tailwind CSS) for authentication scaffolding
+- Laravel Socialite for Google OAuth (extended with the Calendar scope)
+- Google Calendar API via direct HTTP calls (no `google/apiclient` dependency)
+- Laravel Notifications (mail channel) for task reminder/due emails
+- Laravel's task scheduler, running twice daily, for reminder/due checks
+- Alpine.js (ships with Breeze) for the task form's stakeholder typeahead
+- Pest for testing
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Setup
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Requires PHP 8.3+, Composer, Node/npm, and a MySQL/MariaDB server (or just use
+SQLite — see below).
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Edit `.env`:
+- `DB_*` — defaults to MySQL (`DB_DATABASE=stakeholder-repository`, `root`/no
+  password). To use SQLite instead, set `DB_CONNECTION=sqlite` and create an empty
+  `database/database.sqlite` file — no other `DB_*` values are needed.
+- `MAIL_*` — defaults to `MAIL_MAILER=log` (emails land in
+  `storage/logs/laravel.log` instead of a real inbox); point it at a real driver
+  (SMTP/SES/Mailgun/Postmark/etc.) for real delivery.
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — from a Google Cloud project with
+  the Calendar API enabled and an OAuth consent screen configured. Leave blank to
+  develop without Google login/Calendar sync — both features no-op cleanly
+  without credentials.
 
-## Contributing
+```bash
+php artisan migrate
+npm install
+npm run build
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Run the app (`php artisan serve`) plus, for reminder/due emails and Calendar sync
+to actually fire, the scheduler and — since notifications are queued — a queue
+worker:
 
-## Code of Conduct
+```bash
+php artisan schedule:work    # runs SendTaskNotifications twice daily (8am/8pm)
+php artisan queue:work       # sends the queued reminder/due emails
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+On a host that can't run a persistent worker (e.g. some free tiers), drop
+`ShouldQueue` from `App\Notifications\TaskReminderNotification`/
+`TaskDueNotification` and notifications will send synchronously instead —
+twice-daily batches are small enough that this is fine.
 
-## Security Vulnerabilities
+### Tests
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php vendor/bin/pest
+```
 
-## License
+Runs entirely against an in-memory SQLite database (`phpunit.xml`), independent
+of whatever `DB_CONNECTION` your `.env` uses for local development.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Features
+
+- **Authentication** — register/login with a username or email plus password,
+  or sign in with Google (auto-links to an existing account by email, or creates
+  a new one with a generated username and no password). Google-only users can
+  set a password later without supplying a "current" one; users who already have
+  a password must confirm it to change it.
+- **Stakeholder categories** — user-defined groupings (e.g. "Vendors",
+  "Investors"), shared across all logged-in users. Full CRUD.
+- **Stakeholders** — contact and relationship details per stakeholder (contact
+  info, influence/interest level, likes/dislikes, expectations, requirements,
+  communication preference, notes, active status), nested under a category, with
+  cascade delete. Full CRUD, responsive listing.
+- **Search** — the stakeholder index searches name/organization/phone; a
+  lightweight JSON endpoint (matching name/phone/email) powers a typeahead picker
+  elsewhere in the app.
+- **Tasks** — private per-user to-dos, optionally linked to a stakeholder via a
+  searchable picker, with a due date/time, an optional reminder lead time, and an
+  optional external resource link.
+- **Reminders** — a twice-daily scheduled job emails the task owner a reminder
+  before the due time and a notice when it's due, each sent exactly once.
+- **Google Calendar sync** — when a task's owner has connected Google, creating,
+  updating (title/due date changes), or deleting a task keeps a matching event on
+  their primary Google Calendar in sync. Tasks work normally with email-only
+  reminders for users who haven't connected Google.
+- **Dashboard** — the post-login landing page shows the current user's own tasks
+  due today, with a one-click "mark complete."
+
+## Project Documentation
+
+- [stakeholder-repository-brief.md](stakeholder-repository-brief.md) — the full
+  original build spec (schema, validation rules, architecture rules, testing plan).
+- [BUILD_PLAN.md](BUILD_PLAN.md) — stage-by-stage build log with decisions made
+  and why, useful for understanding the history of specific choices.
+- [AGENTS.md](AGENTS.md) — architecture rules and environment notes for anyone
+  (human or AI) picking up further work on this codebase.

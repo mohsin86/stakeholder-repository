@@ -26,6 +26,7 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            'username' => fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
@@ -40,6 +41,20 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the user has a connected Google account with a valid,
+     * non-expired access token (so Calendar sync doesn't need to refresh it).
+     */
+    public function withGoogleAccount(): static
+    {
+        return $this->state(fn () => [
+            'google_id' => fake()->unique()->numerify('###############'),
+            'google_token' => Str::random(40),
+            'google_refresh_token' => Str::random(40),
+            'google_token_expires_at' => now()->addHour(),
         ]);
     }
 }
