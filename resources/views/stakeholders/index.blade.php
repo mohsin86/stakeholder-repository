@@ -14,24 +14,25 @@
             @endif
 
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-                <form method="GET" action="{{ route('stakeholders.index') }}" class="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] gap-2 w-full sm:max-w-3xl">
+                <form method="GET" action="{{ route('stakeholders.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-2 w-full">
                     <input
                         type="search"
                         name="search"
                         value="{{ $search }}"
                         placeholder="{{ __('Search by name, organization, phone, or email') }}"
-                        class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                        class="block w-full sm:w-auto sm:flex-1 sm:min-w-[14rem] border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                     />
-                    <select name="category" class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                    <select name="category" class="block w-full sm:w-auto border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
                         <option value="">{{ __('All categories') }}</option>
                         @foreach ($categories as $category)
                             <option value="{{ $category->id }}" @selected((string) $selectedCategory === (string) $category->id)>{{ $category->name }}</option>
                         @endforeach
                     </select>
-                    <select name="sort" class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                    <select name="sort" class="block w-full sm:w-auto border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
                         <option value="">{{ __('Sort: Newest') }}</option>
                         <option value="priority" @selected($sort === 'priority')>{{ __('Sort: Priority (high to low)') }}</option>
                     </select>
+                    <x-per-page-select :value="$perPage" class="w-full sm:w-auto" />
                     <x-primary-button>{{ __('Filter') }}</x-primary-button>
                 </form>
 

@@ -138,3 +138,22 @@ test('user cannot complete another users task', function () {
 
     expect($task->fresh()->is_completed)->toBeFalse();
 });
+
+test('tasks index respects a whitelisted per_page', function () {
+    $user = User::factory()->create();
+    Task::factory()->count(12)->create(['user_id' => $user->id]);
+
+    $response = $this->actingAs($user)->get(route('tasks.index', ['per_page' => 10]));
+
+    $response->assertOk();
+    $response->assertViewHas('tasks', fn ($tasks) => $tasks->perPage() === 10 && $tasks->count() === 10);
+});
+
+test('tasks index ignores a non-whitelisted per_page and falls back to 15', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->get(route('tasks.index', ['per_page' => 999]));
+
+    $response->assertOk();
+    $response->assertViewHas('tasks', fn ($tasks) => $tasks->perPage() === 15);
+});

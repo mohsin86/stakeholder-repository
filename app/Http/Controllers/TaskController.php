@@ -18,13 +18,15 @@ class TaskController extends Controller
 
     public function index(Request $request): View
     {
+        $perPage = $this->perPage($request);
+
         $tasks = $request->user()->tasks()
             ->with('stakeholder')
             ->orderBy('is_completed')
             ->orderBy('due_at')
-            ->paginate(15);
+            ->paginate($perPage);
 
-        return view('tasks.index', compact('tasks'));
+        return view('tasks.index', ['tasks' => $tasks, 'perPage' => $perPage]);
     }
 
     public function create(): View

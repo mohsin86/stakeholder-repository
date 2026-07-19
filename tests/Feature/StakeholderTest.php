@@ -177,3 +177,22 @@ test('stakeholder search endpoint matches by email', function () {
     $response->assertJsonFragment(['id' => $stakeholder->id]);
     $response->assertJsonCount(1);
 });
+
+test('stakeholders index respects a whitelisted per_page', function () {
+    $this->actingAs(User::factory()->create());
+    Stakeholder::factory()->count(12)->create();
+
+    $response = $this->get(route('stakeholders.index', ['per_page' => 10]));
+
+    $response->assertOk();
+    $response->assertViewHas('stakeholders', fn ($stakeholders) => $stakeholders->perPage() === 10 && $stakeholders->count() === 10);
+});
+
+test('stakeholders index ignores a non-whitelisted per_page and falls back to 15', function () {
+    $this->actingAs(User::factory()->create());
+
+    $response = $this->get(route('stakeholders.index', ['per_page' => 3]));
+
+    $response->assertOk();
+    $response->assertViewHas('stakeholders', fn ($stakeholders) => $stakeholders->perPage() === 15);
+});

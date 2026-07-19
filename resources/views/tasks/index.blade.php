@@ -13,7 +13,10 @@
                 </div>
             @endif
 
-            <div class="flex justify-end">
+            <div class="flex items-center justify-between gap-4">
+                <form method="GET" action="{{ route('tasks.index') }}">
+                    <x-per-page-select :value="$perPage" />
+                </form>
                 <a href="{{ route('tasks.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
                     {{ __('New Task') }}
                 </a>
@@ -98,7 +101,7 @@
                 </div>
 
                 <div class="p-4 border-t border-gray-100">
-                    {{ $tasks->links() }}
+                    {{ $tasks->withQueryString()->links() }}
                 </div>
             </div>
         </div>

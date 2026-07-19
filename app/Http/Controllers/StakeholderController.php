@@ -19,10 +19,12 @@ class StakeholderController extends Controller
     {
         $categoryId = $request->integer('category') ?: null;
         $sort = $request->string('sort')->value();
+        $perPage = $this->perPage($request);
 
         $stakeholders = $searchStakeholders->execute(
             $request->string('search')->value() ?: null,
             $categoryId,
+            perPage: $perPage,
             sortByPriority: $sort === 'priority',
         );
 
@@ -34,6 +36,7 @@ class StakeholderController extends Controller
             'search' => $request->string('search')->value(),
             'selectedCategory' => $categoryId,
             'sort' => $sort,
+            'perPage' => $perPage,
         ]);
     }
 
