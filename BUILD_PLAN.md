@@ -242,7 +242,26 @@ this stage filled the remaining gaps against the brief's testing-plan checklist:
 - [x] `php vendor/bin/pest` — **73/73 passing**
 - [x] Commit: `stage(9): pest test suite`
 
-## Stage 10 — README + final pass
-- [ ] Write real `README.md` (what it does, tech stack, setup, features list)
-- [ ] Manual end-to-end pass per the brief's checklist
-- [ ] Commit + push: `stage(10): README and final polish`
+## Stage 10 — README + final pass ✅ done — ALL STAGES COMPLETE
+- [x] Real `README.md` written: what it does, tech stack, setup (composer/env/migrate/
+      npm), running the scheduler + queue worker, features list
+- [x] Manual end-to-end pass — done via `tinker`/`artisan` against the **real MySQL dev
+      DB** rather than a browser (no browser automation tool available this session):
+      created a user/category/stakeholder/task with `due_at` in the past, ran
+      `app:send-task-notifications`, processed the two queued jobs with
+      `queue:work --once`, confirmed both `TaskReminderNotification` and
+      `TaskDueNotification` rendered correctly in `storage/logs/laravel.log` (exactly
+      once each), confirmed `reminder_sent_at`/`due_notification_sent_at` stamped and
+      `google_calendar_event_id` stayed `null` (no Google account connected) — then
+      cleaned up all smoke-test rows, verified DB back to 0 rows across every table
+    - **Not covered by this pass:** actual Google OAuth login/Calendar sync against
+      real Google servers (no credentials provided — by design, see Stage 1 decision)
+      and any real-browser/visual check (see Stage 8's caveat)
+- [x] `php vendor/bin/pest` — 73/73 passing
+- [x] Commit: `stage(10): README and final polish` — **not pushed to GitHub yet**,
+      pending user confirmation (see conversation)
+
+**All 10 stages complete.** Remaining optional follow-ups, not required for a working
+v1: isolated Action unit tests (Stage 9 note), real browser responsive check (Stage 8
+caveat), Google OAuth credentials + live Calendar/login testing (Stage 1 decision),
+switching dev DB to match a production host if different from WAMP/MySQL.
