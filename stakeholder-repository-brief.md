@@ -8,6 +8,34 @@ user-defined categories representing a field/area — categories are created by 
 end user, not hardcoded, so the same app works for any type of business. The
 application is authenticated: only logged-in users can manage the repository.
 
+## Instructions for AI-Assisted Implementation (read this first)
+
+This project should be built/modified with **Laravel Boost** connected — an official
+MCP server from the Laravel team that gives an AI coding assistant live introspection
+into the actual running app, instead of working blind from this brief alone.
+
+- **If Boost isn't installed yet**, install it before doing anything else:
+  ```
+  composer require laravel/boost --dev
+  php artisan boost:install
+  ```
+- **Before implementing or modifying any feature described below**, use Boost's tools
+  to check the real state of the app first: inspect the actual database schema, read
+  the current contents of the relevant model/controller files, list registered routes,
+  and confirm installed package versions. Don't assume the app matches this brief
+  exactly — once code exists, **the actual codebase is the source of truth, not this
+  document**. This brief may be stale, or a prior implementation pass may have diverged
+  from it slightly.
+- **Use Boost's Laravel documentation/guideline tools** to write idiomatic code that
+  matches this project's actual installed Laravel and PHP versions, rather than
+  defaulting to generic or outdated patterns.
+- **Keep changes scoped** to what's described in the specific section being
+  implemented — don't restructure or "clean up" unrelated parts of the app as a side
+  effect.
+- If something in this brief conflicts with what Boost reports about the real app
+  (e.g. a field name, a route name, an existing relationship), follow the real app and
+  flag the discrepancy rather than silently overwriting working code.
+
 ## Stack
 
 - Laravel 13, PHP 8.3, MySQL/MariaDB
@@ -184,6 +212,82 @@ Socialite::driver('google')
 | notes | text | nullable |
 | is_active | boolean | default true |
 | timestamps | - | created_at, updated_at |
+
+## Stakeholder Priority Score
+
+A small, self-contained calculation feature — no new migration, no new user input. It's
+derived entirely from `influence_level`/`interest_level`, which already exist on the
+`stakeholders` table.
+
+**Purpose:** give the owner an at-a-glance way to prioritize stakeholders, based on the
+classic "Power-Interest Grid" from stakeholder management — someone with high influence
+and high interest needs close, regular attention; someone low on both just needs
+occasional monitoring.
+
+**Why this is a Model accessor, not an Action:** the project's own architecture rule
+explicitly allows "simple accessors/scopes" on Models. This calculation is a pure,
+side-effect-free derivation from two fields already on the row being read — it doesn't
+write anything and isn't invoked independently of "reading a stakeholder," so it belongs
+on the Model, not in `app/Actions/`.
+
+Add to `app/Models/Stakeholder.php`:
+
+```php
+use Illuminate\Database\Eloquent\Casts\Attribute;
+
+protected function priorityScore(): Attribute
+{
+    return Attribute::make(
+        get: fn () => $this->levelWeight($this->influence_level)
+                    + $this->levelWeight($this->interest_level),
+    );
+}
+
+protected function priorityQuadrant(): Attribute
+{
+    return Attribute::make(
+        get: function () {
+            $highInfluence = $this->influence_level === 'high';
+            $highInterest  = $this->interest_level === 'high';
+
+            return match (true) {
+                $highInfluence && $highInterest  => 'Manage Closely',
+                $highInfluence && !$highInterest => 'Keep Satisfied',
+                !$highInfluence && $highInterest => 'Keep Informed',
+                default                            => 'Monitor',
+            };
+        }
+    );
+}
+
+private function levelWeight(string $level): int
+{
+    return match ($level) {
+        'high' => 3,
+        'medium' => 2,
+        'low' => 1,
+        default => 0,
+    };
+}
+```
+
+- `priority_score` — integer, range 2-6
+- `priority_quadrant` — one of: `Manage Closely`, `Keep Satisfied`, `Keep Informed`,
+  `Monitor`
+
+**Where it surfaces:** a "Priority" column/badge on the stakeholder index view
+(color-coded by quadrant, e.g. red/amber/blue/gray), and the quadrant label shown near
+influence/interest on the show/edit view. Optional: sort the index by `priority_score`
+descending — since it's a computed accessor rather than a real column, sort in PHP after
+fetching (fine at this data scale) rather than in the SQL query.
+
+**Testing (Pest unit tests, no HTTP layer needed):**
+- `low` + `low` → score `2`, quadrant `Monitor`
+- `high` + `high` → score `6`, quadrant `Manage Closely`
+- `high` + `low` → score `4`, quadrant `Keep Satisfied`
+- `low` + `high` → score `4`, quadrant `Keep Informed`
+- `medium` + `medium` → score `4`, quadrant `Monitor` (medium never counts as "high" in
+  the quadrant logic, even though it still contributes to the score)
 
 ## Search
 
@@ -389,9 +493,9 @@ resources/views/
 │   ├── create.blade.php
 │   └── edit.blade.php
 ├── stakeholders/
-│   ├── index.blade.php            (includes search box)
+│   ├── index.blade.php            (includes search box + Priority column/badge)
 │   ├── create.blade.php
-│   └── edit.blade.php
+│   └── edit.blade.php             (shows priority_quadrant near influence/interest)
 └── tasks/
     ├── index.blade.php
     ├── create.blade.php           (includes stakeholder typeahead picker,
@@ -453,6 +557,9 @@ Feature tests:
   correctly; guest is redirected to login.
 - **Stakeholder CRUD**: create/list/update/delete scoped to a category; validation
   errors surface correctly; guest is redirected to login.
+- **Priority score/quadrant** (unit test, no HTTP): the five influence/interest
+  combinations listed in the Stakeholder Priority Score section above all return the
+  expected `priority_score` and `priority_quadrant`.
 - **Search**: searching by name returns the matching stakeholder; searching by
   organization returns matches; searching by phone returns matches; an unrelated term
   returns an empty result set.
@@ -494,6 +601,10 @@ through HTTP, to confirm the business logic in isolation.
 - [ ] `php artisan make:model Stakeholder -mcr`
 - [ ] Fill in both migrations per the schema above; `php artisan migrate`
 - [ ] Add `hasMany`/`belongsTo` relationship methods to both models
+- [ ] Add `priorityScore()`/`priorityQuadrant()` accessors (+ `levelWeight()` helper) to
+      `app/Models/Stakeholder.php`; add the Priority column/badge to the stakeholder
+      index view and the quadrant label to the show/edit view; write the five Pest unit
+      test cases
 - [ ] Create all Actions listed above in `app/Actions/`
 - [ ] Extend Breeze auth controllers for username login + Google; build
       `GoogleAuthController`
