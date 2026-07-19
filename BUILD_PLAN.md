@@ -183,10 +183,18 @@ remaining stages instead, so proceeding directly into Stage 5.)
 - [x] `php vendor/bin/pest` — 62/62 passing
 - [x] Commit: `stage(6): google calendar sync`
 
-## Stage 7 — Dashboard
-- [ ] `DashboardController@index` — today's tasks for `auth()->id()` only, ordered by `due_at`
-- [ ] `dashboard.blade.php` view with quick "mark complete" per row
-- [ ] Commit: `stage(7): dashboard`
+## Stage 7 — Dashboard ✅ done
+- [x] `DashboardController@index` uses `GetTodaysTasks` (built in Stage 4, unused until
+      now) — owner-scoped, ordered by `due_at`
+- [x] `dashboard.blade.php` rewritten (was Breeze's placeholder) — responsive
+      card/table, quick "Mark Complete" per row
+- [x] Replaced the closure dashboard route with the controller; dropped the
+      `verified` middleware since `User` doesn't implement `MustVerifyEmail` (it was a
+      no-op) and the brief's route block doesn't call for it
+- [x] `tests/Feature/DashboardTest.php`: guest redirect, only today's-and-own tasks
+      show (tomorrow's task and another user's today-task both excluded)
+- [x] `php vendor/bin/pest` — 64/64 passing
+- [x] Commit: `stage(7): dashboard`
 
 ## Stage 8 — Responsive pass
 - [ ] Re-check every view (auth, categories, stakeholders, tasks, dashboard) at
