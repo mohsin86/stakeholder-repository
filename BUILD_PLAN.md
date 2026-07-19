@@ -139,12 +139,27 @@ prefixed `stage(N):` before moving on. Never leave two stages half-done at once.
 (Originally the second pacing checkpoint — user said to continue straight through all
 remaining stages instead, so proceeding directly into Stage 5.)
 
-## Stage 5 — Email notifications + scheduler
-- [ ] `TaskReminderNotification`, `TaskDueNotification` (mail channel, sent to `$task->user`)
-- [ ] `DispatchDueTaskNotifications` action (excludes completed tasks, stamps sent-at columns)
-- [ ] `SendTaskNotifications` console command, registered `->twiceDaily(8, 20)`
-- [ ] Decide `ShouldQueue` now that queue driver is confirmed (Stage 0 decision)
-- [ ] Commit: `stage(5): reminder + due notifications`
+## Stage 5 — Email notifications + scheduler ✅ done
+- [x] `TaskReminderNotification`, `TaskDueNotification` — mail channel, both
+      `ShouldQueue` (`.env` already has `QUEUE_CONNECTION=database` and the jobs table
+      migration ships by default in Laravel 13 skeletons; **running this for real
+      requires `php artisan queue:work` alongside the scheduler** — if ever deployed to
+      a host with no persistent worker, drop `ShouldQueue` from both classes per the
+      brief's fallback)
+- [x] `App\Actions\Notification\DispatchDueTaskNotifications` — queries incomplete
+      tasks with the relevant `*_sent_at` column null, filters the reminder query in
+      PHP (via Carbon) rather than raw SQL since the threshold math isn't portable
+      between MySQL and the SQLite test DB; stamps the sent-at column so re-running
+      never double-sends
+- [x] `SendTaskNotifications` command (`app:send-task-notifications`), scheduled via
+      `Schedule::command(...)->twiceDaily(8, 20)` in `routes/console.php` (Laravel 13 —
+      no `app/Console/Kernel.php` in this version)
+- [x] `tests/Feature/TaskNotificationTest.php`: not-yet-due sends nothing, threshold
+      crossed sends exactly once and stamps the column, running again doesn't
+      double-send, completed tasks are skipped entirely — all via `Notification::fake()`
+- [x] `php vendor/bin/pest` — 58/58 passing; `php artisan schedule:list` confirms the
+      twice-daily registration
+- [x] Commit: `stage(5): reminder + due notifications`
 
 ## Stage 6 — Google Calendar sync
 - [ ] `RefreshGoogleAccessToken`, `CreateGoogleCalendarEvent`,
