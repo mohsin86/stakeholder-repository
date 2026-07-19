@@ -161,12 +161,27 @@ remaining stages instead, so proceeding directly into Stage 5.)
       twice-daily registration
 - [x] Commit: `stage(5): reminder + due notifications`
 
-## Stage 6 — Google Calendar sync
-- [ ] `RefreshGoogleAccessToken`, `CreateGoogleCalendarEvent`,
-      `UpdateGoogleCalendarEvent`, `DeleteGoogleCalendarEvent` actions — each returns
-      early with no error if the user has no `google_refresh_token`
-- [ ] Wire into `CreateTask`/`UpdateTask`/`DeleteTask`
-- [ ] Commit: `stage(6): google calendar sync`
+## Stage 6 — Google Calendar sync ✅ done
+- [x] Implemented via direct `Http` facade calls to Google's REST endpoints
+      (`oauth2.googleapis.com/token` for refresh, `googleapis.com/calendar/v3/...` for
+      events) rather than the `google/apiclient` package — brief explicitly allows
+      either, and this avoids a heavy dependency for three simple JSON calls
+- [x] `App\Actions\GoogleCalendar`: `RefreshGoogleAccessToken` (returns cached token if
+      unexpired, else refreshes and persists; returns `null` with no error if no
+      `google_refresh_token`), `CreateGoogleCalendarEvent`, `UpdateGoogleCalendarEvent`,
+      `DeleteGoogleCalendarEvent` — all three no-op cleanly when
+      `RefreshGoogleAccessToken` returns `null`
+- [x] Wired into `CreateTask` (always syncs on create), `UpdateTask` (only syncs when
+      `$task->wasChanged(['title', 'due_at'])` — Eloquent dirty-tracking rather than
+      manually diffing input against pre-update values), `DeleteTask` (syncs before the
+      DB delete, while `google_calendar_event_id` is still available)
+- [x] Added `UserFactory::withGoogleAccount()` state (id/token/refresh_token/future
+      expiry) for tests
+- [x] `tests/Feature/GoogleCalendarSyncTest.php` — no-Google-account case sets no event
+      id and doesn't error; connected-account create/update/delete each assert the
+      correct HTTP verb hit the correct URL, via `Http::fake()` (never hits the real API)
+- [x] `php vendor/bin/pest` — 62/62 passing
+- [x] Commit: `stage(6): google calendar sync`
 
 ## Stage 7 — Dashboard
 - [ ] `DashboardController@index` — today's tasks for `auth()->id()` only, ordered by `due_at`
