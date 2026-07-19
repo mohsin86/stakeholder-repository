@@ -60,19 +60,33 @@ prefixed `stage(N):` before moving on. Never leave two stages half-done at once.
       `.env`/`.env.example`, and Google config block to `config/services.php`
 - [ ] Commit: `stage(1): install breeze, pest, socialite`
 
-## Stage 2 — Auth: username + Google login
-- [ ] Migration: add `username` (unique, not null), make `password` nullable, add
-      `google_id`, `google_token`, `google_refresh_token`, `google_token_expires_at` to `users`
-- [ ] `App\Actions\Auth`: `RegisterUser`, `AuthenticateUser`, `HandleGoogleCallback`,
-      `SetOrUpdatePassword`
-- [ ] Extend Breeze's `RegisteredUserController` (username field) and
-      `AuthenticatedSessionController` (login by username-or-email)
-- [ ] `GoogleAuthController` (`redirect()`, `callback()`) + routes, requesting
-      `access_type=offline`, `prompt=consent`, `calendar.events` scope
-- [ ] Extend Breeze's password-update controller for conditional `current_password`
-- [ ] Update auth views: add username field to register, "Sign in with Google" button
-      on login, adjust password-update view for the no-current-password case
-- [ ] Commit: `stage(2): username + Google auth`
+## Stage 2 — Auth: username + Google login ✅ done
+- [x] Migration `2026_07_19_124145_add_google_and_username_fields_to_users_table`:
+      `username` (unique, not null), `password` made nullable, `google_id`,
+      `google_token`/`google_refresh_token` (encrypted casts), `google_token_expires_at`
+- [x] `App\Actions\Auth`: `RegisterUser`, `AuthenticateUser` (username-or-email lookup,
+      returns null for Google-only users with no password), `HandleGoogleCallback`
+      (find by google_id → by email → create with generated unique username),
+      `SetOrUpdatePassword` (throws `ValidationException` if current password wrong/missing)
+- [x] `RegisteredUserController` validates + delegates to `RegisterUser`
+- [x] `LoginRequest` reworked around a single `login` field (username-or-email),
+      delegates to `AuthenticateUser` instead of `Auth::attempt()`
+- [x] `GoogleAuthController` (`redirect()`, `callback()`) + routes in `routes/auth.php`,
+      requesting `access_type=offline`, `prompt=consent`, `calendar.events` scope
+- [x] `PasswordController` builds conditional rules (`current_password` required only
+      if `$user->password !== null`), catches the Action's `ValidationException` and
+      re-bags it as `updatePassword` to match Breeze's view convention
+- [x] Views: `username` field on register, `login` field + "Sign in with Google" button
+      on login, current-password field wrapped in `@if(auth()->user()->password !== null)`
+      on the profile password form
+- [x] Fixed `UserFactory` (added `username`) and Breeze's default `RegistrationTest`/
+      `AuthenticationTest` (username field, `login` field) so the suite stays green —
+      full new-behavior tests (duplicate username, Google login mock, password-change
+      branches) deferred to Stage 9 per plan
+- [x] `php vendor/bin/pest` — 25/25 passing
+- [x] Commit: `stage(2): username + Google auth`
+
+**CHECKPOINT — pausing here for review before Stage 3**, per agreed pacing.
 
 ## Stage 3 — Stakeholder Categories & Stakeholders (shared data)
 - [ ] `php artisan make:model StakeholderCategory -mcr`,

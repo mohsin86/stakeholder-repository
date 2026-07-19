@@ -1,0 +1,40 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('username')->unique()->after('name');
+            $table->string('password')->nullable()->change();
+            $table->string('google_id')->nullable()->unique()->after('password');
+            $table->text('google_token')->nullable()->after('google_id');
+            $table->text('google_refresh_token')->nullable()->after('google_token');
+            $table->timestamp('google_token_expires_at')->nullable()->after('google_refresh_token');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn([
+                'username',
+                'google_id',
+                'google_token',
+                'google_refresh_token',
+                'google_token_expires_at',
+            ]);
+            $table->string('password')->nullable(false)->change();
+        });
+    }
+};
