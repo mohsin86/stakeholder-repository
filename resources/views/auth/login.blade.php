@@ -2,6 +2,19 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
+    @if (app()->environment('local'))
+        <div class="mb-4 rounded-md bg-indigo-50 px-4 py-3 text-sm text-indigo-700 flex items-center justify-between gap-3">
+            <span>{{ __('Demo account') }}: <strong>demo</strong> / <strong>demo1234</strong></span>
+            <button
+                type="button"
+                onclick="document.getElementById('login').value = 'demo'; document.getElementById('password').value = 'demo1234';"
+                class="shrink-0 rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-white hover:bg-indigo-500"
+            >
+                {{ __('Use demo account') }}
+            </button>
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
