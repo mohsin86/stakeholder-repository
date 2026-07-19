@@ -137,6 +137,29 @@ One stakeholder per demo category:
 | Regulators | Maria Lopez | City Trade Bureau | High | Low |
 | Community | Tomas Rivera | Riverside Community Council | Medium | Medium |
 
+### Priority (Power-Interest grid)
+
+Each stakeholder gets an automatic **priority**, derived from their Influence and
+Interest levels — you don't enter it, it's calculated. It's based on the classic
+Power-Interest grid from stakeholder management: someone high on both needs close,
+regular attention; someone low on both just needs occasional monitoring.
+
+- **Priority score** — a number from 2 to 6 (each level scores low = 1, medium = 2,
+  high = 3, added together). Higher = more important to actively manage.
+- **Priority quadrant** — a colour-coded label shown as a badge on the stakeholder
+  list and edit page:
+
+| Quadrant | When | Colour | What it means |
+|---|---|---|---|
+| Manage Closely | High influence **and** high interest | Red | Your most important stakeholders — engage them fully |
+| Keep Satisfied | High influence, but not high interest | Amber | Keep them happy; don't overload them with detail |
+| Keep Informed | High interest, but not high influence | Blue | Keep them in the loop; they care but hold less sway |
+| Monitor | Everyone else (incl. medium/medium) | Gray | Minimal effort — check in occasionally |
+
+Note: only **High** counts as "high" for the quadrant, so a Medium/Medium stakeholder
+still scores 4 but sits in **Monitor**. On the Stakeholders list you can **sort by
+priority** (high to low) to see who needs attention first.
+
 ---
 
 ## 5. Tasks (To-Dos)

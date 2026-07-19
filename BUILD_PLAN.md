@@ -309,3 +309,28 @@ switching dev DB to match a production host if different from WAMP/MySQL.
 - `php vendor/bin/pest` — **76/76 passing**. Verified live over HTTP as the demo user:
   stakeholders list/filter/search, create form category dropdown, task reminder
   dropdown + note, and the collapsible user guide all render correctly.
+
+### Stakeholder Priority Score (Power-Interest grid) ✅
+- Added per the brief's new `## Stakeholder Priority Score` section. Two **Model
+  accessors** on `Stakeholder` (pure read-only derivations, allowed on Models):
+  `priority_score` (2–6, low/medium/high = 1/2/3 summed) and `priority_quadrant`
+  (`Manage Closely` / `Keep Satisfied` / `Keep Informed` / `Monitor`; only `high`
+  counts as high) + a private `levelWeight()` helper.
+- Surfaced via a reusable `<x-priority-badge>` component (red/amber/blue/gray) on the
+  stakeholders index (card + table "Priority" column) and a "Current priority" badge on
+  the edit form.
+- Optional priority sort on the index via a "Sort" dropdown. **Deviation from the
+  brief:** the brief suggested sorting in PHP after fetching; that would only reorder
+  the current paginated page, so it's done in SQL instead via a `CASE` weight expression
+  in `SearchStakeholders` (`orderByRaw`, works on both MySQL and the SQLite test DB).
+- `tests/Unit/StakeholderPriorityTest.php` — the brief's five exact cases (low+low→2/
+  Monitor, high+high→6/Manage Closely, high+low→4/Keep Satisfied, low+high→4/Keep
+  Informed, medium+medium→4/Monitor) via a Pest dataset.
+- User Guide gets a "Priority (Power-Interest grid)" subsection.
+- `php vendor/bin/pest` — **81/81 passing**.
+
+### AGENTS.md now inlines the full brief ✅
+- Per request, the complete build spec is pasted inline at the bottom of `AGENTS.md`
+  ("Full specification" section) while the standalone `stakeholder-repository-brief.md`
+  is kept as the canonical, separately-editable copy (the two can drift — canonical
+  file wins). The agent-operational notes stay at the top of AGENTS.md.

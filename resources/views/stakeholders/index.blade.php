@@ -14,7 +14,7 @@
             @endif
 
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-                <form method="GET" action="{{ route('stakeholders.index') }}" class="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2 w-full sm:max-w-2xl">
+                <form method="GET" action="{{ route('stakeholders.index') }}" class="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] gap-2 w-full sm:max-w-3xl">
                     <input
                         type="search"
                         name="search"
@@ -27,6 +27,10 @@
                         @foreach ($categories as $category)
                             <option value="{{ $category->id }}" @selected((string) $selectedCategory === (string) $category->id)>{{ $category->name }}</option>
                         @endforeach
+                    </select>
+                    <select name="sort" class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                        <option value="">{{ __('Sort: Newest') }}</option>
+                        <option value="priority" @selected($sort === 'priority')>{{ __('Sort: Priority (high to low)') }}</option>
                     </select>
                     <x-primary-button>{{ __('Filter') }}</x-primary-button>
                 </form>
@@ -48,6 +52,9 @@
                                 @endunless
                             </div>
                             <p class="text-xs uppercase tracking-wide text-gray-400">{{ $stakeholder->category?->name }}</p>
+                            <div class="pt-0.5">
+                                <x-priority-badge :quadrant="$stakeholder->priority_quadrant" :score="$stakeholder->priority_score" />
+                            </div>
                             <p class="text-sm text-gray-600">{{ $stakeholder->organization }} {{ $stakeholder->title ? '· '.$stakeholder->title : '' }}</p>
                             <p class="text-sm text-gray-600">{{ $stakeholder->phone }}</p>
                             <div class="flex gap-3 text-sm pt-1">
@@ -74,6 +81,7 @@
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Phone') }}</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Influence') }}</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Interest') }}</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Priority') }}</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Status') }}</th>
                                 <th class="px-6 py-3"></th>
                             </tr>
@@ -89,6 +97,7 @@
                                     <td class="px-6 py-4 text-sm text-gray-600">{{ $stakeholder->phone }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-600 capitalize">{{ $stakeholder->influence_level }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-600 capitalize">{{ $stakeholder->interest_level }}</td>
+                                    <td class="px-6 py-4 text-sm"><x-priority-badge :quadrant="$stakeholder->priority_quadrant" :score="$stakeholder->priority_score" /></td>
                                     <td class="px-6 py-4 text-sm text-gray-600">{{ $stakeholder->is_active ? __('Active') : __('Inactive') }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm space-x-3">
                                         <a href="{{ route('stakeholders.edit', $stakeholder) }}" class="text-indigo-600">{{ __('Edit') }}</a>
@@ -101,7 +110,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="px-6 py-6 text-sm text-gray-500">{{ __('No stakeholders found.') }}</td>
+                                    <td colspan="9" class="px-6 py-6 text-sm text-gray-500">{{ __('No stakeholders found.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>

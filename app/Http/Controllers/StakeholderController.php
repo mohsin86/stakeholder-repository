@@ -18,10 +18,12 @@ class StakeholderController extends Controller
     public function index(Request $request, SearchStakeholders $searchStakeholders): View
     {
         $categoryId = $request->integer('category') ?: null;
+        $sort = $request->string('sort')->value();
 
         $stakeholders = $searchStakeholders->execute(
             $request->string('search')->value() ?: null,
             $categoryId,
+            sortByPriority: $sort === 'priority',
         );
 
         $stakeholders->getCollection()->load('category');
@@ -31,6 +33,7 @@ class StakeholderController extends Controller
             'categories' => StakeholderCategory::orderBy('name')->get(),
             'search' => $request->string('search')->value(),
             'selectedCategory' => $categoryId,
+            'sort' => $sort,
         ]);
     }
 
