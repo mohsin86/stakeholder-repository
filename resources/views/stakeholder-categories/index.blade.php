@@ -47,41 +47,43 @@
                     @endforelse
                 </div>
 
-                <table class="hidden md:table min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Name') }}</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Description') }}</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Stakeholders') }}</th>
-                            <th class="px-6 py-3"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        @forelse ($categories as $category)
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
                             <tr>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <a href="{{ route('stakeholder-categories.stakeholders.index', $category) }}" class="font-medium text-indigo-600">
-                                        {{ $category->name }}
-                                    </a>
-                                </td>
-                                <td class="px-6 py-4 text-sm text-gray-600 max-w-md truncate">{{ $category->description }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-600">{{ $category->stakeholders_count }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm space-x-3">
-                                    <a href="{{ route('stakeholder-categories.edit', $category) }}" class="text-indigo-600">{{ __('Edit') }}</a>
-                                    <form method="POST" action="{{ route('stakeholder-categories.destroy', $category) }}" class="inline" onsubmit="return confirm('{{ __('Delete this category and all its stakeholders?') }}')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-600">{{ __('Delete') }}</button>
-                                    </form>
-                                </td>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Name') }}</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Description') }}</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Stakeholders') }}</th>
+                                <th class="px-6 py-3"></th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="px-6 py-6 text-sm text-gray-500">{{ __('No categories yet.') }}</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @forelse ($categories as $category)
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <a href="{{ route('stakeholder-categories.stakeholders.index', $category) }}" class="font-medium text-indigo-600">
+                                            {{ $category->name }}
+                                        </a>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-600 max-w-md truncate">{{ $category->description }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">{{ $category->stakeholders_count }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm space-x-3">
+                                        <a href="{{ route('stakeholder-categories.edit', $category) }}" class="text-indigo-600">{{ __('Edit') }}</a>
+                                        <form method="POST" action="{{ route('stakeholder-categories.destroy', $category) }}" class="inline" onsubmit="return confirm('{{ __('Delete this category and all its stakeholders?') }}')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-600">{{ __('Delete') }}</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-6 py-6 text-sm text-gray-500">{{ __('No categories yet.') }}</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
 
                 <div class="p-4 border-t border-gray-100">
                     {{ $categories->links() }}

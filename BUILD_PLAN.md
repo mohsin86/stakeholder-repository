@@ -196,10 +196,22 @@ remaining stages instead, so proceeding directly into Stage 5.)
 - [x] `php vendor/bin/pest` — 64/64 passing
 - [x] Commit: `stage(7): dashboard`
 
-## Stage 8 — Responsive pass
-- [ ] Re-check every view (auth, categories, stakeholders, tasks, dashboard) at
-      mobile/tablet/desktop widths; stakeholder table stacks or scrolls below `md`
-- [ ] Commit: `stage(8): responsive design pass`
+## Stage 8 — Responsive pass ✅ done (with a caveat)
+- [x] Reviewed every view. Card-below-`md`/table-at-`md`+ pattern was applied
+      proactively while building each resource in Stages 3/4/7, so this pass found one
+      real gap: `stakeholder-categories/index.blade.php`'s table lacked the
+      `overflow-x-auto` wrapper the other two index pages have — fixed
+- [x] Auth views (Breeze's `guest.blade.php`) and the base `app.blade.php` layout
+      already have the viewport meta tag and responsive containers
+- [x] Confirmed `tailwind.config.js`'s content glob (`./resources/views/**/*.blade.php`)
+      covers every new view; `npm run build` succeeds and picked up the new utility
+      classes (CSS bundle grew 35KB → 48KB as expected)
+- [x] `php vendor/bin/pest` — 64/64 passing
+- **Caveat: no actual browser/viewport testing was done** — this session has no
+  browser automation tool available, so "looks right at mobile/tablet/desktop widths"
+  is based on Tailwind class review only, not a rendered check. Recommend the user
+  eyeball it in a real browser before calling this done.
+- [x] Commit: `stage(8): responsive design pass`
 
 ## Stage 9 — Pest test suite
 - [ ] Feature tests: registration, login (username/email/Google), password change
