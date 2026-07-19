@@ -5,10 +5,12 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StakeholderCategoryController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\UserGuideController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    //return view('welcome');
+    return view('auth.login');
 });
 
 Route::middleware('auth')->group(function () {
@@ -17,6 +19,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/user-guide', [UserGuideController::class, 'index'])->name('user-guide');
 
     Route::get('stakeholders/search', [StakeholderController::class, 'search'])->name('stakeholders.search');
     Route::resource('stakeholder-categories', StakeholderCategoryController::class);
