@@ -71,11 +71,17 @@ services:
       - key: QUEUE_CONNECTION
         value: sync
 
-      # Reminder emails just log until real SMTP credentials are set.
+      # Mail goes out over Resend's HTTP API rather than SMTP — Render blocks
+      # outbound SMTP ports, so an API-based driver is the reliable option.
+      # Set RESEND_API_KEY (https://resend.com/api-keys) when prompted.
       - key: MAIL_MAILER
-        value: log
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      # Until you verify your own domain in Resend, this must stay
+      # onboarding@resend.dev — anything else is rejected.
       - key: MAIL_FROM_ADDRESS
-        value: no-reply@example.com
+        value: onboarding@resend.dev
 
       # Google OAuth + Calendar sync stay disabled (and no-op cleanly)
       # until real credentials are provided.
