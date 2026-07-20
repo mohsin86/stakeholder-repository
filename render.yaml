@@ -58,6 +58,14 @@ services:
           name: stakeholder-db
           property: password
 
+      # Seeds the demo account (demo / demo1234) and its sample categories,
+      # stakeholders and tasks on boot. Without this the container only runs
+      # migrations, so there is no user to log in as. The seeders use
+      # updateOrCreate, so re-running each boot is safe. Set to "false" once
+      # you have real accounts and no longer want the demo data recreated.
+      - key: SEED_DEMO_DATA
+        value: "true"
+
       # Filesystem is ephemeral, so keep sessions/cache in the database.
       - key: SESSION_DRIVER
         value: database

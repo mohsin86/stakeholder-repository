@@ -136,6 +136,18 @@ Migrations run automatically on container start (`php artisan migrate --force`).
 - **Assets** — `public/build` is gitignored, so the Dockerfile has a Node stage
   that runs `npm run build`. Without it, every page fails with
   "Vite manifest not found."
+- **Seeding / getting data in** — the container runs migrations but only seeds
+  when `SEED_DEMO_DATA=true`, which the Blueprint sets. That creates the demo
+  account (`demo` / `demo1234`) plus its sample categories, stakeholders and
+  tasks; without it there is no user to log in as. The seeders use
+  `updateOrCreate`, so re-running on each boot is idempotent. Set it to `false`
+  once you have real accounts.
+
+  You don't need to copy your local database up — the local data *is* this
+  seed. If you ever do need to move real rows from local MySQL to Render
+  Postgres, don't use `mysqldump` (its SQL dialect isn't Postgres-compatible);
+  point a local `.env` at Render's **External Database URL** and copy through
+  Eloquent, or use `pgloader`.
 - **PHP version** — the base image must be 8.3+; `composer.json` requires `^8.3`.
 - **Database** — the Blueprint uses Postgres (`pdo_pgsql` is compiled in, as is
   `pdo_mysql` if you'd rather attach an external MySQL). Search uses `ILIKE` on
