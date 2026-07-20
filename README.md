@@ -1,12 +1,46 @@
 # Stakeholder Repository
 
-A business-agnostic stakeholder information repository. Stakeholders — customers,
-vendors, investors, regulators, partners, community contacts, or anything else —
-are organized under categories that the end user creates, not hardcoded ones, so
-the same app works for any type of business. Every authenticated user shares one
-common address book of categories and stakeholders, while each user keeps a
-private task list with email reminders and optional Google Calendar sync for
-things they need to follow up on.
+**Live demo:** [stakeholder-repository.onrender.com](https://stakeholder-repository.onrender.com)
+Log in with **`demo`** / **`demo1234`** (or click **"Use demo account"** on the login
+page) — the account already has sample categories, stakeholders, and tasks loaded, so
+there's something to look at immediately. *Free-tier hosting: the first request after
+a period of inactivity can take ~30-60s to wake the server.*
+
+## What this is
+
+Most CRMs assume a fixed shape for who you deal with — "Contacts," "Leads,"
+"Accounts." Real relationship management rarely fits one mold: a small business
+might need to track vendors, investors, employees, community contacts, and
+regulators side by side, each with a different reason for mattering.
+
+**Stakeholder Repository is a business-agnostic stakeholder tracker.** Instead of
+hardcoding categories, *you* define them — Vendors, Investors, Community, or
+whatever fits — and every stakeholder record captures the same rich relationship
+context regardless of category: contact info, likes/dislikes, expectations,
+requirements, and how much influence and interest they hold. That last part
+auto-calculates a **Power-Interest priority score**, so it's immediately visible
+who needs closely-managed attention versus who just needs to be kept in the loop.
+
+Knowing about a stakeholder isn't the same as following up with them, so the app
+pairs that address book with a private task list per user — reminders fire by
+email on a schedule, and if you connect Google, the same task becomes a real
+Calendar event too. Nothing here requires a specific industry or team size; it's
+built to be the shared foundation for however *your* business defines the people
+and organizations that matter to it.
+
+## Why it's useful
+
+- **One shared source of truth.** Every logged-in user works from the same
+  address book — no more "who has the latest spreadsheet."
+- **Fits any business, out of the box.** Categories are user-defined, not
+  hardcoded, so the same install works for a nonprofit tracking donors and
+  regulators or a startup tracking investors and vendors.
+- **Turns knowledge into follow-through.** Stakeholder context (expectations,
+  preferences, priority) lives next to the tasks that act on it, with automatic
+  email reminders and optional Calendar sync — so relationships don't go cold
+  just because no one remembered to check in.
+- **Prioritization built in, not bolted on.** The Power-Interest score is
+  calculated from data you're already entering, not a separate exercise.
 
 ## Tech Stack
 
@@ -86,9 +120,14 @@ of whatever `DB_CONNECTION` your `.env` uses for local development.
   "Investors"), shared across all logged-in users. Full CRUD.
 - **Stakeholders** — contact and relationship details per stakeholder (contact
   info, influence/interest level, likes/dislikes, expectations, requirements,
-  communication preference, notes, active status), nested under a category, with
-  cascade delete. Full CRUD, responsive listing.
-- **Search** — the stakeholder index searches name/organization/phone; a
+  communication preference, notes, active status), a top-level page filterable
+  by category, with cascade delete on the category. Full CRUD, responsive
+  listing, per-page size control.
+- **Priority score (Power-Interest grid)** — influence and interest level
+  auto-calculate a 2-6 priority score and a color-coded quadrant label (Manage
+  Closely / Keep Satisfied / Keep Informed / Monitor), with an optional
+  sort-by-priority on the stakeholder list.
+- **Search** — the stakeholder index searches name/organization/phone/email; a
   lightweight JSON endpoint (matching name/phone/email) powers a typeahead picker
   elsewhere in the app.
 - **Tasks** — private per-user to-dos, optionally linked to a stakeholder via a
@@ -102,6 +141,9 @@ of whatever `DB_CONNECTION` your `.env` uses for local development.
   reminders for users who haven't connected Google.
 - **Dashboard** — the post-login landing page shows the current user's own tasks
   due today, with a one-click "mark complete."
+- **In-app User Guide** — a field-by-field reference (what each field is, what
+  it's for) rendered from a markdown file, linked from the profile menu, with
+  collapsible sections.
 
 ## Deploying to Render
 
