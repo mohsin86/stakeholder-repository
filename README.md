@@ -34,9 +34,13 @@ Edit `.env`:
 - `DB_*` — defaults to MySQL (`DB_DATABASE=stakeholder-repository`, `root`/no
   password). To use SQLite instead, set `DB_CONNECTION=sqlite` and create an empty
   `database/database.sqlite` file — no other `DB_*` values are needed.
-- `MAIL_*` — defaults to `MAIL_MAILER=log` (emails land in
-  `storage/logs/laravel.log` instead of a real inbox); point it at a real driver
-  (SMTP/SES/Mailgun/Postmark/etc.) for real delivery.
+- `MAIL_*` — defaults to `MAIL_MAILER=log`, so reminder emails land in
+  `storage/logs/laravel.log` instead of a real inbox. To send for real, set
+  `MAIL_MAILER=resend` and add a `RESEND_API_KEY` from
+  [resend.com/api-keys](https://resend.com/api-keys). Resend delivers over
+  HTTPS rather than SMTP, which avoids the blocked outbound SMTP ports common
+  on hosts like Render. Until you verify your own sending domain,
+  `MAIL_FROM_ADDRESS` must be `onboarding@resend.dev`.
 - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — from a Google Cloud project with
   the Calendar API enabled and an OAuth consent screen configured. Leave blank to
   develop without Google login/Calendar sync — both features no-op cleanly
@@ -152,8 +156,12 @@ Migrations run automatically on container start (`php artisan migrate --force`).
   because the container filesystem doesn't persist. Logs go to `stderr` so they
   appear in Render's log viewer.
 - **Free instances sleep** after inactivity, so the first request can be slow.
-- **Mail/Google** — `MAIL_MAILER=log` by default; Google OAuth and Calendar sync
-  stay disabled and no-op cleanly until real credentials are set.
+- **Mail** — sends via **Resend** over HTTPS, because Render blocks outbound SMTP
+  ports. Set `RESEND_API_KEY` when Render prompts for it. Keep
+  `MAIL_FROM_ADDRESS=onboarding@resend.dev` until you've verified your own
+  domain in Resend, or delivery is rejected.
+- **Google** — OAuth and Calendar sync stay disabled and no-op cleanly until
+  real credentials are set.
 
 ## Project Documentation
 
