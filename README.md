@@ -122,6 +122,13 @@ Migrations run automatically on container start (`php artisan migrate --force`).
 
 - **Port** — Render routes traffic to `$PORT` (default 10000) on `0.0.0.0`; the
   container binds to it. Don't hardcode port 80.
+- **HTTPS behind the proxy** — Render terminates TLS at its edge and forwards
+  plain HTTP to the container, so `bootstrap/app.php` calls
+  `$middleware->trustProxies(at: '*')`. Without it Laravel ignores
+  `X-Forwarded-Proto`, emits `http://` asset URLs on an HTTPS page, and the
+  browser blocks them as mixed content — the site loads completely unstyled.
+  Also set `APP_URL` to the `https://` URL so links generated outside a request
+  (e.g. in reminder emails) use the right scheme.
 - **Assets** — `public/build` is gitignored, so the Dockerfile has a Node stage
   that runs `npm run build`. Without it, every page fails with
   "Vite manifest not found."
