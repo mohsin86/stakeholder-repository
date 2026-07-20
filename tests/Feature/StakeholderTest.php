@@ -196,3 +196,12 @@ test('stakeholders index ignores a non-whitelisted per_page and falls back to 15
     $response->assertOk();
     $response->assertViewHas('stakeholders', fn ($stakeholders) => $stakeholders->perPage() === 15);
 });
+
+test('search is case-insensitive', function () {
+    $this->actingAs(User::factory()->create());
+
+    Stakeholder::factory()->create(['name' => 'Alice Wonderland']);
+
+    $this->get(route('stakeholders.index', ['search' => 'wONDERland']))
+        ->assertSee('Alice Wonderland');
+});

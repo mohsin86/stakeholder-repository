@@ -1,0 +1,31 @@
+# Secrets — must never be baked into the image (Render injects env vars instead)
+.env
+.env.*
+
+# Installed inside the image / produced by the asset build stage
+/node_modules
+/vendor
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+
+# VCS + local tooling noise
+.git
+.gitignore
+.github
+.history
+.idea
+.vscode
+
+# Not needed in a --no-dev production image
+/tests
+.phpunit.result.cache
+/.phpunit.cache
+phpunit.xml
+
+# Misc
+npm-debug.log
+yarn-error.log
+Homestead.json
+Homestead.yaml

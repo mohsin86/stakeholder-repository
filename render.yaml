@@ -1,0 +1,91 @@
+# Render Blueprint — https://render.com/docs/infrastructure-as-code
+#
+# PHP/Laravel isn't a native Render runtime, so this deploys via Docker.
+# Create with: Render Dashboard -> New -> Blueprint (point it at this repo).
+#
+# APP_KEY is intentionally NOT stored here. Generate one locally with
+#   php artisan key:generate --show
+# and paste it when Render prompts (sync: false), or set it in the dashboard.
+
+services:
+  - type: web
+    name: stakeholder-repository
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    envVars:
+      - key: APP_NAME
+        value: Stakeholder Repository
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      # Set to the service's own URL once Render assigns it,
+      # e.g. https://stakeholder-repository.onrender.com
+      - key: APP_URL
+        sync: false
+      # Containers have no persistent disk — log to stdout/stderr so the
+      # output shows up in Render's log viewer instead of a vanishing file.
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+
+      # --- Database (Render Postgres; the app also supports MySQL) ---
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: stakeholder-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: stakeholder-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: stakeholder-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: stakeholder-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: stakeholder-db
+          property: password
+
+      # Filesystem is ephemeral, so keep sessions/cache in the database.
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+
+      # IMPORTANT: the reminder/due notifications implement ShouldQueue.
+      # This single service runs no queue worker, so "sync" makes them send
+      # inline. Switch to "database" only if you also add a worker service
+      # running `php artisan queue:work`.
+      - key: QUEUE_CONNECTION
+        value: sync
+
+      # Reminder emails just log until real SMTP credentials are set.
+      - key: MAIL_MAILER
+        value: log
+      - key: MAIL_FROM_ADDRESS
+        value: no-reply@example.com
+
+      # Google OAuth + Calendar sync stay disabled (and no-op cleanly)
+      # until real credentials are provided.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+
+databases:
+  - name: stakeholder-db
+    plan: free

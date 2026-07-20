@@ -99,6 +99,55 @@ of whatever `DB_CONNECTION` your `.env` uses for local development.
 - **Dashboard** — the post-login landing page shows the current user's own tasks
   due today, with a one-click "mark complete."
 
+## Deploying to Render
+
+PHP/Laravel isn't one of Render's native runtimes, so this deploys as a **Docker**
+web service. The repo ships a [`Dockerfile`](Dockerfile) and a
+[`render.yaml`](render.yaml) Blueprint.
+
+### Quick start
+
+1. Generate an app key locally and copy the output:
+   ```bash
+   php artisan key:generate --show
+   ```
+2. In Render: **New → Blueprint**, point it at this repo. It creates the web
+   service plus a free Postgres database and wires the `DB_*` vars automatically.
+3. When prompted, paste `APP_KEY`. After the first deploy, set `APP_URL` to the
+   assigned URL (e.g. `https://stakeholder-repository.onrender.com`).
+
+Migrations run automatically on container start (`php artisan migrate --force`).
+
+### Things worth knowing
+
+- **Port** — Render routes traffic to `$PORT` (default 10000) on `0.0.0.0`; the
+  container binds to it. Don't hardcode port 80.
+- **Assets** — `public/build` is gitignored, so the Dockerfile has a Node stage
+  that runs `npm run build`. Without it, every page fails with
+  "Vite manifest not found."
+- **PHP version** — the base image must be 8.3+; `composer.json` requires `^8.3`.
+- **Database** — the Blueprint uses Postgres (`pdo_pgsql` is compiled in, as is
+  `pdo_mysql` if you'd rather attach an external MySQL). Search uses `ILIKE` on
+  Postgres so it stays case-insensitive.
+- **Queued email** — both notification classes implement `ShouldQueue`, and this
+  single service runs no queue worker, so the Blueprint sets
+  `QUEUE_CONNECTION=sync` to send them inline. If you switch it back to
+  `database`, you **must** also add a Background Worker running
+  `php artisan queue:work`, or reminder emails will silently never send.
+- **Reminders need a scheduler.** Nothing calls the scheduler in the web
+  container. Add a Render **Cron Job** service using the same Dockerfile, set to
+  `0 8,20 * * *` (the app runs in UTC), with the command:
+  ```bash
+  php artisan schedule:run
+  ```
+  Or call the command directly: `php artisan app:send-task-notifications`.
+- **Ephemeral disk** — sessions and cache are set to the `database` driver
+  because the container filesystem doesn't persist. Logs go to `stderr` so they
+  appear in Render's log viewer.
+- **Free instances sleep** after inactivity, so the first request can be slow.
+- **Mail/Google** — `MAIL_MAILER=log` by default; Google OAuth and Calendar sync
+  stay disabled and no-op cleanly until real credentials are set.
+
 ## Project Documentation
 
 - [stakeholder-repository-brief.md](stakeholder-repository-brief.md) — the full
