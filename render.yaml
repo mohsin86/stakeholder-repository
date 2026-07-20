@@ -58,6 +58,14 @@ services:
           name: stakeholder-db
           property: password
 
+      # Seeds the demo account (demo / demo1234) and its sample categories,
+      # stakeholders and tasks on boot. Without this the container only runs
+      # migrations, so there is no user to log in as. The seeders use
+      # updateOrCreate, so re-running each boot is safe. Set to "false" once
+      # you have real accounts and no longer want the demo data recreated.
+      - key: SEED_DEMO_DATA
+        value: "true"
+
       # Filesystem is ephemeral, so keep sessions/cache in the database.
       - key: SESSION_DRIVER
         value: database
@@ -71,11 +79,17 @@ services:
       - key: QUEUE_CONNECTION
         value: sync
 
-      # Reminder emails just log until real SMTP credentials are set.
+      # Mail goes out over Resend's HTTP API rather than SMTP — Render blocks
+      # outbound SMTP ports, so an API-based driver is the reliable option.
+      # Set RESEND_API_KEY (https://resend.com/api-keys) when prompted.
       - key: MAIL_MAILER
-        value: log
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      # Until you verify your own domain in Resend, this must stay
+      # onboarding@resend.dev — anything else is rejected.
       - key: MAIL_FROM_ADDRESS
-        value: no-reply@example.com
+        value: onboarding@resend.dev
 
       # Google OAuth + Calendar sync stay disabled (and no-op cleanly)
       # until real credentials are provided.

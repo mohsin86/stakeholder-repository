@@ -57,7 +57,15 @@ RUN php artisan config:clear
 # Render provides the port to bind to via $PORT
 EXPOSE 10000
 
-# Run migrations then start Laravel's built-in server on Render's assigned port
+# Migrate, optionally seed the demo data, then start Laravel's built-in server
+# on Render's assigned port.
+#
+# Seeding is opt-in via SEED_DEMO_DATA=true because a container only ever ran
+# migrations, so the demo account never existed in production and logging in
+# failed with "These credentials do not match our records". Both seeders use
+# updateOrCreate, so re-running on every boot is idempotent and won't duplicate
+# rows or clobber edits to existing ones.
 CMD php artisan config:cache && \
     php artisan migrate --force && \
+    if [ "$SEED_DEMO_DATA" = "true" ]; then php artisan db:seed --force; fi && \
     php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
