@@ -157,3 +157,23 @@ test('tasks index ignores a non-whitelisted per_page and falls back to 15', func
     $response->assertOk();
     $response->assertViewHas('tasks', fn ($tasks) => $tasks->perPage() === 15);
 });
+
+test('user can revert their own completed task back to incomplete', function () {
+    $user = User::factory()->create();
+    $task = Task::factory()->create(['user_id' => $user->id, 'is_completed' => true]);
+
+    $this->actingAs($user)->patch(route('tasks.incomplete', $task))
+        ->assertRedirect();
+
+    expect($task->fresh()->is_completed)->toBeFalse();
+});
+
+test('user cannot revert another users completed task', function () {
+    $owner = User::factory()->create();
+    $intruder = User::factory()->create();
+    $task = Task::factory()->create(['user_id' => $owner->id, 'is_completed' => true]);
+
+    $this->actingAs($intruder)->patch(route('tasks.incomplete', $task))->assertForbidden();
+
+    expect($task->fresh()->is_completed)->toBeTrue();
+});
