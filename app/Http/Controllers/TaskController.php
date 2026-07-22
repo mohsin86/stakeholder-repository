@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Task\CompleteTask;
 use App\Actions\Task\CreateTask;
 use App\Actions\Task\DeleteTask;
+use App\Actions\Task\MarkTaskIncomplete;
 use App\Actions\Task\UpdateTask;
 use App\Models\Task;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -84,6 +85,15 @@ class TaskController extends Controller
         $completeTask->execute($task);
 
         return back()->with('status', 'Task marked complete.');
+    }
+
+    public function incomplete(Task $task, MarkTaskIncomplete $markTaskIncomplete): RedirectResponse
+    {
+        $this->authorize('update', $task);
+
+        $markTaskIncomplete->execute($task);
+
+        return back()->with('status', 'Task marked incomplete.');
     }
 
     private function validated(Request $request, bool $forUpdate = false): array

@@ -35,13 +35,19 @@
                                 <p class="text-sm text-gray-600">{{ __('Linked to') }}: {{ $task->stakeholder->name }}</p>
                             @endif
                             <div class="flex gap-3 text-sm">
-                                @unless ($task->is_completed)
+                                @if ($task->is_completed)
+                                    <form method="POST" action="{{ route('tasks.incomplete', $task) }}" onsubmit="return confirm('{{ __('Mark this task as not completed?') }}')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="text-amber-600">{{ __('Mark Incomplete') }}</button>
+                                    </form>
+                                @else
                                     <form method="POST" action="{{ route('tasks.complete', $task) }}">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="text-green-600">{{ __('Mark Complete') }}</button>
                                     </form>
-                                @endunless
+                                @endif
                                 <a href="{{ route('tasks.edit', $task) }}" class="text-indigo-600">{{ __('Edit') }}</a>
                                 <form method="POST" action="{{ route('tasks.destroy', $task) }}" onsubmit="return confirm('{{ __('Delete this task?') }}')">
                                     @csrf
@@ -76,13 +82,19 @@
                                     <td class="px-6 py-4 text-sm text-gray-600">{{ $task->stakeholder?->name }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-600">{{ $task->is_completed ? __('Completed') : __('Pending') }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm space-x-3">
-                                        @unless ($task->is_completed)
+                                        @if ($task->is_completed)
+                                            <form method="POST" action="{{ route('tasks.incomplete', $task) }}" class="inline" onsubmit="return confirm('{{ __('Mark this task as not completed?') }}')">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="text-amber-600">{{ __('Mark Incomplete') }}</button>
+                                            </form>
+                                        @else
                                             <form method="POST" action="{{ route('tasks.complete', $task) }}" class="inline">
                                                 @csrf
                                                 @method('PATCH')
                                                 <button type="submit" class="text-green-600">{{ __('Complete') }}</button>
                                             </form>
-                                        @endunless
+                                        @endif
                                         <a href="{{ route('tasks.edit', $task) }}" class="text-indigo-600">{{ __('Edit') }}</a>
                                         <form method="POST" action="{{ route('tasks.destroy', $task) }}" class="inline" onsubmit="return confirm('{{ __('Delete this task?') }}')">
                                             @csrf
